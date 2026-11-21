@@ -72,6 +72,40 @@ export const TranslationOption = z.object({
 export type TranslationOption = z.infer<typeof TranslationOption>;
 
 /**
+ * A human reciter readers can choose for Listen & Understand. The Qur'an is never synthesized.
+ * Layer: editorial (which reciters we offer, and how we describe them); the audio itself stays the
+ * reciter's and is streamed from the source under its terms, never copied into the repo. User-visible.
+ */
+export const ReciterOption = z.object({
+  /** The source's edition id, e.g. "ar.mahermuaiqly". */
+  id: z.string().regex(/^ar\.[a-z0-9-]+$/),
+  /** Name in pickers and in the player, e.g. "Maher al-Muaiqly". */
+  name: z.string().min(1).max(60),
+  /** One line on the reciter. */
+  description: z.string().min(10).max(200),
+  /** The bitrate (kbps) the source serves this reciter at. */
+  bitrate: z.union([z.literal(32), z.literal(48), z.literal(64), z.literal(128), z.literal(192)]),
+});
+export type ReciterOption = z.infer<typeof ReciterOption>;
+
+/**
+ * Where verse-by-verse recitation audio comes from. Layer: editorial (the choice of source).
+ * User-visible: the source and its terms are credited on the About page.
+ */
+export const Recitation = z.object({
+  /** AlQuran Cloud's audio CDN: cdn.islamic.network/quran/audio/{bitrate}/{reciter}/{verse number}.mp3 */
+  provider: z.literal("alquran-cloud"),
+  /** Credit line, e.g. "AlQuran Cloud (Islamic Network)". */
+  source: z.string().min(1).max(80),
+  sourceUrl: z.url(),
+  /** The terms the audio is used under. */
+  termsUrl: z.url(),
+  /** Reciters readers can choose. The first is the default. */
+  reciters: z.array(ReciterOption).min(1),
+});
+export type Recitation = z.infer<typeof Recitation>;
+
+/**
  * The journey definition: which Parts, in which order, over which raw datasets.
  * Layer: editorial. User-visible (title, scope, the script and translation choices).
  */
@@ -86,6 +120,8 @@ export const Journey = z
     scripts: z.array(ScriptOption).min(1),
     /** Translations readers can choose. The first is the default. */
     translations: z.array(TranslationOption).min(1),
+    /** Recitation audio for Listen & Understand. Without it, Story Mode is a silent read-along. */
+    recitation: Recitation.optional(),
     /** Ordered Part ids. */
     parts: z.array(z.string().regex(/^part-\d{4}$/)).min(1),
   })
@@ -94,5 +130,9 @@ export const Journey = z
     const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
     if (dupes.length)
       ctx.addIssue({ code: "custom", path: ["translations"], message: `datasets listed twice: ${[...new Set(dupes)].join(", ")}` });
+    const reciters = (j.recitation?.reciters ?? []).map((r) => r.id);
+    const twice = reciters.filter((id, i) => reciters.indexOf(id) !== i);
+    if (twice.length)
+      ctx.addIssue({ code: "custom", path: ["recitation", "reciters"], message: `reciters listed twice: ${[...new Set(twice)].join(", ")}` });
   });
 export type Journey = z.infer<typeof Journey>;
