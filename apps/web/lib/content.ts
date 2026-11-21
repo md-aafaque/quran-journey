@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { allClaims, type Citation, type Claim, type JourneyPart, type RawVerse, type Work } from "@quran-journey/schema";
+import { allClaims, type Citation, type Claim, type JourneyPart, type RawVerse, type ReciterOption, type Work } from "@quran-journey/schema";
 import { isVisible, loadContent, resolveVisibility, type LoadedContent } from "@quran-journey/content";
 import type { ScriptView, TranslationView } from "@/components/verses";
 import { DEFAULT_DEPTH, DEPTHS, inDepth, SECTION_IDS, SECTIONS, sectionOrderValues, type DepthId, type SectionId } from "./reading-prefs";
@@ -97,6 +97,10 @@ export interface Catalog {
   /** Reading time per Part at each depth, as a range over the Parts available. */
   depths: { id: DepthId; label: string; tagline: string; includes: string; minutes: [number, number] | null }[];
   firstPart: { partNumber: number; title: string } | null;
+  /** Reciters for Listen & Understand (journey.json), the first being the default. */
+  reciters: ReciterOption[];
+  /** Where the recitation audio comes from, to credit it. */
+  recitationSource: { source: string; sourceUrl: string; termsUrl: string } | null;
 }
 
 /** Everything the welcome setup and Settings offer, with a sample verse (1:2) for each script and translation. */
@@ -105,7 +109,10 @@ export function getCatalog(): Catalog {
   const sample = content.verse(1, 2);
   const parts = visibleParts();
   const perPart = parts.map((p) => depthMinutes(p, content.verses(p.surah, p.startAyah, p.endAyah)));
+  const recitation = content.journey.recitation;
   return {
+    reciters: recitation?.reciters ?? [],
+    recitationSource: recitation ? { source: recitation.source, sourceUrl: recitation.sourceUrl, termsUrl: recitation.termsUrl } : null,
     scripts: content.journey.scripts.map((s) => ({
       id: s.dataset,
       label: s.label,

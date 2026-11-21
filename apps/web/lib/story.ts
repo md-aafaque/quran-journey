@@ -1,83 +1,53 @@
-import type { Claim, ContentCategory, JourneyPart, RawVerse } from "@quran-journey/schema";
+import fs from "node:fs";
+import path from "node:path";
+import { buildStory as buildScreens, CATEGORY_CUE, clipFile, PHASE_CUE, STATUS_NOTICE, type StoryPhase, type StorySegment } from "@quran-journey/content";
+import type { ContentCategory, JourneyPart, RawVerse } from "@quran-journey/schema";
+import { getContent } from "./content";
 import type { SectionId } from "./reading-prefs";
 
-/** One screen of Story Mode. Built on the server from the Part's own reviewed sections. */
-export interface StorySegment {
-  phase: string;
-  /** The Part section this screen comes from: Story Mode plays only the reader's depth. */
-  section: SectionId;
-  category?: ContentCategory;
-  /** Verbatim Arabic per script dataset id (recitation phase only). */
-  arabic?: Record<string, string>;
-  /** Verbatim basmala per script dataset id, shown before a surah's first verse. */
-  bismillah?: Record<string, string>;
-  /** Verbatim translation per dataset id (translation phase only); footnote markers are dropped. */
-  translation?: Record<string, string>;
-  surah?: number;
-  ayah?: number;
-  lines: string[];
+export type { SpeechItem, StoryPhase, StorySegment } from "@quran-journey/content";
+
+/** Something the narrator says, with its recorded clip if one has been made; otherwise the device reads it aloud. */
+export interface Spoken {
+  text: string;
+  clip: string | null;
 }
 
-const claimLines = (claim: Claim): string[] => [
-  claim.text,
-  ...(claim.views ?? []).map((v) => `${v.holder}: ${v.text}`),
-];
-
-function mapValues<T>(record: Record<string, T>, f: (v: T) => string | undefined): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const [k, v] of Object.entries(record)) {
-    const s = f(v);
-    if (s) out[k] = s;
-  }
-  return out;
+/** Everything Story Mode needs for a Part (built at build time, on the server). */
+export interface Story {
+  segments: StorySegment[];
+  /** The review status, said before anything else while a Part is not yet approved. */
+  notice: Spoken | null;
+  cues: { phase: Partial<Record<StoryPhase, Spoken>>; category: Record<ContentCategory, Spoken> };
 }
 
-/**
- * Story Mode reads the Part's own sections in the spec's order (§9.3) rather than improvising new
- * narration: recitation → translation → context → explanation → insights → takeaways →
- * misunderstandings → reflection. Each screen remembers its section so the player can follow depth.
- */
-export function buildStory(part: JourneyPart, verses: RawVerse[]): StorySegment[] {
-  const segments: StorySegment[] = [];
-  for (const v of verses) {
-    const bismillah = mapValues(v.scripts, (s) => s.bismillah);
-    segments.push({
-      phase: "Recitation",
-      section: "verses",
-      arabic: mapValues(v.scripts, (s) => s.text),
-      ...(Object.keys(bismillah).length ? { bismillah } : {}),
-      surah: v.surah,
-      ayah: v.ayah,
-      lines: [],
-    });
-  }
-  for (const v of verses)
-    // Footnote markers are dropped in read-along only; the reading view shows the notes in full.
-    segments.push({
-      phase: "Translation",
-      section: "verses",
-      translation: mapValues(v.translations, (t) => t.text.replace(/\[\d+\]/g, "")),
-      surah: v.surah,
-      ayah: v.ayah,
-      lines: [],
-    });
+// Story Mode's sections must be the reader's section ids, so it can follow their depth.
+const sectionsMatch: StorySegment["section"] extends SectionId ? true : never = true;
+void sectionsMatch;
 
-  const add = (phase: string, section: SectionId, claim: Claim) =>
-    segments.push({ phase, section, category: claim.category, lines: claimLines(claim) });
-  if (part.connectionToPrevious) add("Context", "previous", part.connectionToPrevious);
-  part.context.forEach((c) => add("Context", "context", c));
-  add("Explanation", "summary", part.summary);
-  part.tafsirInsights.forEach((c) => add("Explanation", "scholars", c));
-  part.keyInsights.forEach((c) => add("Key insights", "insights", c));
-  segments.push({ phase: "Takeaways", section: "takeaways", category: "editorial_synthesis", lines: part.takeaways.map((t) => t.text) });
-  part.commonMisunderstandings.forEach((m) =>
-    segments.push({
-      phase: "Misunderstandings",
-      section: "misunderstandings",
-      category: m.clarification.category,
-      lines: [`A common misreading: ${m.misreading}`, m.clarification.text],
-    }),
+const CLIPS = path.join(process.cwd(), "public", "narration");
+let recorded: Set<string> | null = null;
+
+/** The URL of a text's recorded clip (tools/narration), if it has been recorded. */
+function clip(text: string): string | null {
+  recorded ??= new Set(fs.existsSync(CLIPS) ? fs.readdirSync(CLIPS) : []);
+  const file = clipFile(text);
+  return recorded.has(file) ? `/narration/${file}` : null;
+}
+const spoken = (text: string): Spoken => ({ text, clip: clip(text) });
+
+export function buildStory(part: JourneyPart, verses: RawVerse[]): Story {
+  if (process.env.NODE_ENV !== "production") recorded = null; // pick up clips recorded while `pnpm dev` runs
+  const segments = buildScreens(part, verses, getContent().surahs).map((s) =>
+    s.speech ? { ...s, speech: s.speech.map((item) => ("say" in item ? { say: item.say, clip: clip(item.say) } : item)) } : s,
   );
-  segments.push({ phase: "Reflection", section: "reflect", category: "reflection", lines: part.reflectionQuestions });
-  return segments;
+  const notice = STATUS_NOTICE[part.status];
+  return {
+    segments,
+    notice: notice ? spoken(notice) : null,
+    cues: {
+      phase: Object.fromEntries(Object.entries(PHASE_CUE).map(([phase, text]) => [phase, spoken(text!)])),
+      category: Object.fromEntries(Object.entries(CATEGORY_CUE).map(([category, text]) => [category, spoken(text)])) as Record<ContentCategory, Spoken>,
+    },
+  };
 }

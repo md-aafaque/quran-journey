@@ -581,6 +581,15 @@ dialog.sheet::backdrop {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+.choice-list-rates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 640px) {
+  .choice-list-rates {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
 .choice {
   display: flex;
   width: 100%;

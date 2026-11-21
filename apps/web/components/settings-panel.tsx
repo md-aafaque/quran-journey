@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import type { Catalog } from "@/lib/content";
 import { resetProgress } from "@/lib/local-store";
-import { chosenScript, chosenTranslations, setPrefs, useHydrated, usePrefs } from "@/lib/prefs-client";
+import { chosenReciter, chosenScript, chosenTranslations, setPrefs, useHydrated, usePrefs } from "@/lib/prefs-client";
 import { DEFAULT_PREFS, SECTIONS } from "@/lib/reading-prefs";
-import { DepthPicker, ScholarPicker, ScriptPicker, ThemePicker, TranslationPicker } from "./choices";
+import { DepthPicker, RatePicker, ReciterPicker, ScholarPicker, ScriptPicker, ThemePicker, TranslationPicker } from "./choices";
 import { InstallApp, SaveForOffline } from "./pwa";
 import { ReaderControls } from "./reader-shell";
 import { SectionOrderEditor } from "./section-order-editor";
@@ -67,6 +67,39 @@ export function SettingsPanel({ catalog, partPaths }: { catalog: Catalog; partPa
       <Group id="display" title="Verses" lead="What to show, and the size of each text.">
         <ReaderControls />
       </Group>
+
+      {catalog.reciters.length > 0 && (
+        <Group
+          id="listening"
+          title="Listening"
+          lead="For Listen & Understand. The Qur'an is always recited by a person; explanations are read by a recorded AI voice, and translations by your device."
+        >
+          <p className="mb-3 text-sm font-medium text-ink-2">Reciter</p>
+          <ReciterPicker
+            reciters={catalog.reciters}
+            value={chosenReciter(
+              prefs,
+              catalog.reciters.map((r) => r.id),
+            )}
+            onChange={(id) => setPrefs({ reciter: id })}
+          />
+          <p className="mb-3 mt-7 text-sm font-medium text-ink-2">Narration speed</p>
+          <RatePicker value={prefs.listenRate} onChange={(listenRate) => setPrefs({ listenRate })} />
+          {catalog.recitationSource && (
+            <p className="mt-5 text-xs leading-relaxed text-ink-3">
+              Recitations stream from{" "}
+              <a href={catalog.recitationSource.sourceUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+                {catalog.recitationSource.source}
+              </a>{" "}
+              for personal and educational use, under its{" "}
+              <a href={catalog.recitationSource.termsUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+                terms
+              </a>
+              . Each recitation remains its reciter&apos;s.
+            </p>
+          )}
+        </Group>
+      )}
 
       <Group id="appearance" title="Appearance">
         <ThemePicker value={prefs.theme} onChange={(theme) => setPrefs({ theme })} />
