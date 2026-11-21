@@ -1,0 +1,10 @@
+{
+  "name": "quran-journey-narration",
+  "private": true,
+  "type": "module",
+  "description": "Records the Listen & Understand narrator with Kokoro (open source, Apache-2.0). Kept out of the pnpm workspace (and installed with npm, which handles onnxruntime's large binaries) so the app and Vercel never install it. Run from the repo root: pnpm narration:generate",
+  "dependencies": {
+    "@breezystack/lamejs": "1.2.7",
+    "kokoro-js": "1.2.1"
+  }
+}
