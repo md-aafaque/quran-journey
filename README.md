@@ -24,8 +24,9 @@ pnpm dev            # http://localhost:3000
 | Command | What it does |
 |---|---|
 | `pnpm schema:validate` | Raw-layer integrity, schema and cross-file rules for all content |
-| `pnpm test` | 53 tests, including negative tests that prove each content rule actually fires |
+| `pnpm test` | Unit tests, including negative tests that prove each content rule actually fires |
 | `pnpm build` | Production build (shows only reviewed Parts by default, see below) |
+| `pnpm pipeline:generate <range>` | Draft the next Part with Claude, always as `AI_GENERATED` (paid API, see below) |
 | `pnpm raw:fetch` | Re-download Qur'an text / translation verbatim and re-pin their hashes |
 | `pnpm content:status <part> <STATUS> --by "Name"` | Record a review step (human-only, interactive terminal) |
 
@@ -47,6 +48,17 @@ Every claim in a Part is tagged with one of five types: `established`, `scholarl
 - gaps or overlaps between Parts;
 - an AI actor moving a Part past `AI_GENERATED`;
 - approval of sensitive Parts (belief, law, hadith, history, other faiths) without a scholar's sign-off.
+
+## Drafting a Part
+
+```bash
+pnpm raw:fetch --tafsir                   # once per machine: the Arabic tafsir texts (234 MB, kept outside git)
+ant auth login                            # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+pnpm pipeline:generate 2:67-73 --dry-run  # what would be sent, and an estimate of the cost
+pnpm pipeline:generate 2:67-73
+```
+
+You choose the verses. Claude fills in the Part's own schema from two public-domain tafsirs, Ibn Kathir and al-Tabari, and a program checks the result: every rule above, and that every tafsir quote really is in the source. Problems go back to Claude, up to three attempts. A draft that passes is added as `AI_GENERATED`; if none does, `content/` stays as it was. Nothing in the pipeline can move a Part further. How it works, what it costs and what it can't check: [`docs/drafting-pipeline.md`](docs/drafting-pipeline.md).
 
 ## Reviewing a Part
 
@@ -80,12 +92,12 @@ Any Node host works too (`pnpm build && pnpm start`); without Supabase, reports 
 - **Translations:** Saheeh International (default), Rowwad Translation Center, Muhammad Junagarhi (Urdu) and Azizul Haq al-Omari (Hindi), all via QuranEnc.com. Republish only unmodified, credit the publisher + QuranEnc + version, and **keep them updated** (`pnpm raw:fetch --force` when QuranEnc publishes a new version). Commercial use isn't addressed by their terms; ask them before monetising. Which translations and scripts are offered is set in `content/journey.json`.
 - **Tafsir:**
   - Ibn Kathir, al-Tabari and al-Qurtubi (Arabic originals) are public domain; short Arabic excerpts are quoted for verification.
+  - The drafting pipeline reads Ibn Kathir and al-Tabari from a dataset by the [Tafsir Center for Quranic Studies](https://tafsir.net) (CC BY 4.0), pinned in `content/raw/manifest.json` and credited on the About page.
   - Al-Sa'di (d. 1956), Tafheem-ul-Qur'an and Ma'arif al-Qur'an are treated as copyrighted: cited and summarized only. **Get written permission for Tafheem and Ma'arif before a public launch.**
 - **Recitation audio:** not included. Set `NEXT_PUBLIC_RECITATION_URL_TEMPLATE` only to a reciter source you are licensed to use. Qur'an audio is never synthesized.
 
 ## Not built yet
 
-- `pnpm pipeline:generate`: the LLM drafting script.
 - Accounts and cross-device sync.
 - Narration audio.
 - Recitation audio.

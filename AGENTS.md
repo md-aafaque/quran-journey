@@ -26,7 +26,7 @@ If a task seems to require bending any of these seven rules to "make the feature
 
 - **Frontend:** Next.js 16 (App Router) + TypeScript + Tailwind CSS 4, mobile-first (`apps/web`)
 - **Data layer (MVP):** content lives in git, not a database.
-  - Raw layer = `content/raw/`: downloaded verbatim by `pnpm raw:fetch`, sha256-pinned in `content/raw/manifest.json`. The validator fails on any byte change.
+  - Raw layer = `content/raw/`: downloaded verbatim by `pnpm raw:fetch`, sha256-pinned in `content/raw/manifest.json`. The validator fails on any byte change. The tafsir texts for drafting are pinned there too, but at 234 MB they stay outside git: `pnpm raw:fetch --tafsir` puts them in `.pipeline/sources/`, and the pipeline checks their hash on every run.
   - Editorial layer = `content/parts/*.json` + `content/works.json` (bibliography) + `content/journey.json`. Parts reference verses by surah + ayah range and never copy verse text.
   - User progress and reading preferences are per-device (localStorage). Issue reports go to `apps/web/.data/reports.jsonl`, or to Supabase/Postgres when `SUPABASE_URL` + `SUPABASE_SECRET_KEY` are set (the legacy `SUPABASE_SERVICE_ROLE_KEY` also works; table and grants in `supabase/migrations/`).
   - Part boundaries follow the traditional rukus where possible: cite them as `{ "work": "ruku-divisions", "locator": "Al-Baqarah, ruku 3 (2:21–29)" }`; the validator checks the range against the raw metadata.
@@ -54,7 +54,7 @@ If a task seems to require bending any of these seven rules to "make the feature
 - Fetch/refresh raw source data (verbatim, hashed): `pnpm raw:fetch [--suras=1,2] [--force]`
 - Tests: `pnpm test` · Typecheck: `pnpm typecheck`
 - Change a Part's review status: `pnpm content:status <part> <STATUS> --by "Name"`. **Human-only:** it refuses to run without an interactive terminal. Agents must never run it or edit `status`/`review.history` by hand (rule 6).
-- Not built yet: `pnpm pipeline:generate` (the LLM drafting script). The four pilot Parts were drafted in a Claude Code session from the cited sources.
+- Draft the next Part with Claude: `pnpm pipeline:generate <range> [--attempts 3] [--dry-run]`, e.g. `2:67-73` (needs `pnpm raw:fetch --tafsir` once). **Each run costs money: agents ask first**, `--dry-run` is free. A human chooses the range. It can only write `AI_GENERATED`, and writes nothing to `content/` unless every check passes: see `docs/drafting-pipeline.md`. Only public-domain tafsirs go to the model; copyrighted ones are added by a human. Parts 1–10 were drafted in Claude Code sessions from the cited sources.
 - Reader preferences (depth, section order, script, translations, scholars first, theme) are client-only and mirrored onto `<html>` before first paint: see `docs/personalisation.md` and `apps/web/lib/reading-prefs.ts`. Preferences may change emphasis and order, never substance: a `scholarly_disagreement` always shows every view.
 
 (Update this section as real scripts are added — keep it accurate, this is what the agent will actually run.)
