@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /** A downloaded source file, stored byte-for-byte. Layer: raw. Internal. */
 export const RawFile = z.object({
-  /** Relative to content/raw. */
+  /** Relative to content/raw, or to .pipeline/sources for a "local" dataset. */
   path: z.string().min(1),
   sha256: z.string().regex(/^[a-f0-9]{64}$/),
   bytes: z.number().int().positive(),
@@ -18,7 +18,7 @@ export type RawFile = z.infer<typeof RawFile>;
 export const RawDataset = z.object({
   /** Lowercase kebab-case: it is also used as a CSS attribute value and a preference key. */
   id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-  kind: z.enum(["quran_text", "quran_metadata", "translation"]),
+  kind: z.enum(["quran_text", "quran_metadata", "translation", "tafsir"]),
   name: z.string().min(1),
   publisher: z.string().min(1),
   version: z.string().optional(),
@@ -31,6 +31,11 @@ export const RawDataset = z.object({
   /** Attribution line shown in the app. User-visible. */
   attribution: z.string().min(1),
   attributionUrl: z.url(),
+  /**
+   * "local": too big for git. `pnpm raw:fetch --tafsir` saves it in .pipeline/sources, and the drafting
+   * pipeline checks its hash each time it opens it. Raw; internal.
+   */
+  storage: z.literal("local").optional(),
   files: z.array(RawFile).min(1),
 });
 export type RawDataset = z.infer<typeof RawDataset>;

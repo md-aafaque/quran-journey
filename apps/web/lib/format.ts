@@ -48,12 +48,7 @@ export const REPORT_LABEL: Record<ReportCategory, string> = {
   other: "Other",
 };
 
-/** Display names (editorial choice); Tanzil's transliteration is the fallback. */
-const SURAH_NAMES: Record<number, string> = { 1: "Al-Fatihah", 2: "Al-Baqarah" };
-
-export function surahName(surah: number, fallback?: string): string {
-  return SURAH_NAMES[surah] ?? fallback ?? `Surah ${surah}`;
-}
+export { surahName } from "@quran-journey/content/surah-names";
 
 export function verseRange(surah: number, from: number, to: number): string {
   return from === to ? `${surah}:${from}` : `${surah}:${from}–${to}`;
