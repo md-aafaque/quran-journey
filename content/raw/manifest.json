@@ -172,6 +172,27 @@
           "retrievedAt": "2026-11-13T20:25:44.509Z"
         }
       ]
+    },
+    {
+      "id": "tafsir-center",
+      "kind": "tafsir",
+      "name": "Arabic tafsir texts (Ibn Kathir and al-Tabari)",
+      "publisher": "Tafsir Center for Quranic Studies",
+      "language": "ar",
+      "direction": "rtl",
+      "license": "Creative Commons Attribution 4.0 (CC BY 4.0). Credit the Tafsir Center for Quranic Studies, with a link to tafsir.net. We read and quote only Ibn Kathir's and al-Tabari's own words from it, without the modern editors' notes.",
+      "attribution": "Arabic tafsir texts: Tafsir Center for Quranic Studies",
+      "attributionUrl": "https://tafsir.net",
+      "storage": "local",
+      "files": [
+        {
+          "path": "tafsir-center/quran.db",
+          "sha256": "10e61f615ab5e6a3440e8ecc8ba1dc2273d12cd9048752760fe53a44d191cc27",
+          "bytes": 234352640,
+          "sourceUrl": "https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data/resolve/dbbfa77518a724a10e72d8d7fd48d2d36a50fa9e/quran.db",
+          "retrievedAt": "2026-12-23T20:55:32.978Z"
+        }
+      ]
     }
   ]
 }

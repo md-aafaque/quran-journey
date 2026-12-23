@@ -83,7 +83,7 @@ export default function AboutPage() {
 
       <section id="sources" className="mt-14 scroll-mt-24">
         <h2 className="font-serif text-2xl font-semibold">Sources and permissions</h2>
-        <h3 className="mt-6 text-sm font-semibold uppercase tracking-wider text-ink-3">Qur&apos;an text and translation</h3>
+        <h3 className="mt-6 text-sm font-semibold uppercase tracking-wider text-ink-3">Qur&apos;an, translation and tafsir texts</h3>
         <ul className="mt-3 space-y-4">
           {manifest.datasets.map((d) => (
             <li key={d.id} className="text-sm leading-relaxed">

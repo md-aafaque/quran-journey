@@ -27,8 +27,9 @@ for (const file of positionals) {
 try {
   const content = loadContent();
   const issues = validateContent(content);
-  const files = content.manifest.datasets.reduce((n, d) => n + d.files.length, 0);
-  console.log(`OK     raw layer: ${content.manifest.datasets.length} datasets, ${files} files${content.integrity.length ? " (INTEGRITY PROBLEMS BELOW)" : ", hashes intact"}`);
+  const inGit = content.manifest.datasets.filter((d) => d.storage !== "local");
+  const files = inGit.reduce((n, d) => n + d.files.length, 0);
+  console.log(`OK     raw layer: ${inGit.length} datasets, ${files} files${content.integrity.length ? " (INTEGRITY PROBLEMS BELOW)" : ", hashes intact"}`);
   console.log(`OK     schema: ${content.parts.length} Parts, ${content.works.size} works, journey "${content.journey.title}"`);
   for (const i of issues) {
     if (i.level === "error") failed = true;
@@ -36,6 +37,8 @@ try {
   }
   const statuses = content.parts.map((p) => `${p.id}=${p.status}`).join(", ");
   console.log(`INFO   statuses: ${statuses}`);
+  const local = content.manifest.datasets.filter((d) => d.storage === "local").map((d) => d.id);
+  if (local.length) console.log(`INFO   not in git, so not checked here: ${local.join(", ")} (pnpm pipeline:generate checks it on every run)`);
 } catch (e) {
   failed = true;
   console.error(e instanceof ContentError ? `ERROR  ${e.message}` : e);

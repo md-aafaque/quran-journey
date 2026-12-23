@@ -22,10 +22,11 @@ export function findDataset(manifest: RawManifest, id: string): RawDataset {
   return ds;
 }
 
-/** Re-hashes every raw file. Any difference means someone edited the raw layer (AGENTS.md rule 1). */
+/** Re-hashes every raw file kept in git. Any difference means someone edited the raw layer (AGENTS.md rule 1). */
 export function verifyRawIntegrity(rawDir: string, manifest: RawManifest): string[] {
   const problems: string[] = [];
   for (const ds of manifest.datasets) {
+    if (ds.storage === "local") continue; // Not in git: the drafting pipeline checks it when it opens it.
     for (const f of ds.files) {
       const abs = path.join(/*turbopackIgnore: true*/ rawDir, f.path);
       if (!fs.existsSync(/*turbopackIgnore: true*/ abs)) {

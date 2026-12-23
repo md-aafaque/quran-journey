@@ -49,7 +49,7 @@ const SAFE_ID = /^[a-z0-9-]+$/;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   const { manifest, journey } = getContent();
-  const attributions = manifest.datasets.filter((d) => d.kind !== "quran_metadata");
+  const attributions = manifest.datasets.filter((d) => d.kind === "quran_text" || d.kind === "translation");
   const scripts = journey.scripts.map((s) => s.dataset).filter((id) => SAFE_ID.test(id));
   const translations = journey.translations.map((t) => t.dataset).filter((id) => SAFE_ID.test(id));
   const cfg = bootConfig(scripts, translations, THEME_COLORS);
