@@ -7,6 +7,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@quran-journey/content": "workspace:*",
     "@quran-journey/schema": "workspace:*",
     "zod": "^4.6.7"
