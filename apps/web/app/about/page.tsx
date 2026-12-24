@@ -7,7 +7,8 @@ import { CATEGORY, STATUS_LABEL } from "@/lib/format";
 export const metadata: Metadata = { title: "How it works", description: "How Parts are built, labelled, sourced and reviewed." };
 
 export default function AboutPage() {
-  const { works, manifest } = getContent();
+  const { works, manifest, journey } = getContent();
+  const recitation = journey.recitation;
   const cited = [...works.values()].filter((w) => w.kind !== "quran");
 
   return (
@@ -64,6 +65,11 @@ export default function AboutPage() {
             Parts touching belief, law, hadith, history or other faiths must pass a scholar&apos;s review before approval. Until then
             each Part shows its review status at the top.
           </li>
+          <li>
+            In Listen &amp; Understand the Qur&apos;an is always recited by a person, never a synthetic voice. A Part&apos;s explanations are read by
+            a recorded AI voice, word for word as they appear on screen, and each kind of statement is announced, so you can always hear
+            whether it is the Qur&apos;an, a scholar or our own summary. Translations are read aloud by your own device.
+          </li>
           <li>Where scholars differ, the views are shown side by side with who holds them. Where nothing is genuinely misunderstood, the &ldquo;misunderstandings&rdquo; section is simply left out.</li>
         </ul>
       </section>
@@ -98,6 +104,34 @@ export default function AboutPage() {
               </a>
             </li>
           ))}
+        </ul>
+        <h3 className="mt-8 text-sm font-semibold uppercase tracking-wider text-ink-3">Audio</h3>
+        <ul className="mt-3 space-y-4">
+          {recitation && (
+            <li className="text-sm leading-relaxed">
+              <p className="font-semibold text-ink">Recitation: {recitation.reciters.map((r) => r.name).join(", ")}</p>
+              <p className="text-ink-2">
+                Streamed verse by verse from{" "}
+                <a href={recitation.sourceUrl} target="_blank" rel="noreferrer" className="text-accent underline-offset-2 hover:underline">
+                  {recitation.source}
+                </a>
+                , for personal and educational use under its{" "}
+                <a href={recitation.termsUrl} target="_blank" rel="noreferrer" className="text-accent underline-offset-2 hover:underline">
+                  terms
+                </a>
+                . Each recitation remains its reciter&apos;s.
+              </p>
+            </li>
+          )}
+          <li className="text-sm leading-relaxed">
+            <p className="font-semibold text-ink">Narration voice: Kokoro</p>
+            <p className="text-ink-2">
+              An open-source speech model (Apache 2.0) by hexgrad, run by us to record the explanations.{" "}
+              <a href="https://huggingface.co/hexgrad/Kokoro-82M" target="_blank" rel="noreferrer" className="text-accent underline-offset-2 hover:underline">
+                huggingface.co/hexgrad/Kokoro-82M
+              </a>
+            </p>
+          </li>
         </ul>
         <h3 className="mt-8 text-sm font-semibold uppercase tracking-wider text-ink-3">Works cited</h3>
         <ul className="mt-3 space-y-4">

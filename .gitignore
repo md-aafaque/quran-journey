@@ -7,6 +7,9 @@ coverage/
 next-env.d.ts
 .vercel
 
+# Voice model downloaded by tools/narration
+tools/narration/.cache/
+
 # Local runtime data (issue reports in dev / self-hosted mode)
 .data/
 

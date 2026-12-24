@@ -41,6 +41,50 @@
       "description": "A Hindi translation in Devanagari script, with explanatory footnotes."
     }
   ],
+  "recitation": {
+    "provider": "alquran-cloud",
+    "source": "AlQuran Cloud (Islamic Network)",
+    "sourceUrl": "https://alquran.cloud",
+    "termsUrl": "https://alquran.cloud/terms-and-conditions",
+    "reciters": [
+      {
+        "id": "ar.mahermuaiqly",
+        "name": "Maher al-Muaiqly",
+        "description": "An imam of the Masjid al-Haram in Makkah. A clear, steady recitation.",
+        "bitrate": 64
+      },
+      {
+        "id": "ar.alafasy",
+        "name": "Mishary Rashid Alafasy",
+        "description": "The Kuwaiti reciter heard on many Qur'an apps, at a measured pace.",
+        "bitrate": 64
+      },
+      {
+        "id": "ar.husary",
+        "name": "Mahmoud Khalil al-Husary",
+        "description": "The Egyptian master of tajweed: slow and very clear, a classic for learners.",
+        "bitrate": 64
+      },
+      {
+        "id": "ar.abdulsamad",
+        "name": "Abdul Basit Abdul Samad",
+        "description": "The Egyptian reciter famous for his melodic murattal style.",
+        "bitrate": 64
+      },
+      {
+        "id": "ar.minshawi",
+        "name": "Muhammad Siddiq al-Minshawi",
+        "description": "The Egyptian reciter known for a measured, deeply moving style.",
+        "bitrate": 128
+      },
+      {
+        "id": "ar.abdurrahmaansudais",
+        "name": "Abdul Rahman al-Sudais",
+        "description": "An imam of the Masjid al-Haram, known for his distinctive voice.",
+        "bitrate": 64
+      }
+    ]
+  },
   "parts": [
     "part-0001",
     "part-0002",

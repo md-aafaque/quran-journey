@@ -82,6 +82,9 @@ export const THEMES = [
 export type Theme = (typeof THEMES)[number]["id"];
 
 export const SIZE_STEPS = [0.85, 1, 1.15, 1.3, 1.5] as const;
+
+/** Narration speeds in Listen & Understand. The recitation always plays at the reciter's own pace. */
+export const LISTEN_RATES = [0.75, 1, 1.25, 1.5] as const;
 const DEFAULT_SIZE_STEP = 1;
 
 export interface ReadingPrefs {
@@ -98,6 +101,10 @@ export interface ReadingPrefs {
   arabicSize: number;
   translationSize: number;
   theme: Theme;
+  /** Reciter (the recitation source's edition id) for Listen & Understand; null means the journey's default. */
+  reciter: string | null;
+  /** Narration speed in Listen & Understand (one of LISTEN_RATES). */
+  listenRate: number;
   /** Set once the reader has finished or skipped the welcome setup. */
   onboarded: boolean;
 }
@@ -115,6 +122,8 @@ export const DEFAULT_PREFS: ReadingPrefs = {
   arabicSize: DEFAULT_SIZE_STEP,
   translationSize: DEFAULT_SIZE_STEP,
   theme: "system",
+  reciter: null,
+  listenRate: 1,
   onboarded: false,
 };
 
@@ -123,6 +132,7 @@ export interface KnownIds {
   scripts: string[];
   translations: string[];
   scholars: string[];
+  reciters: string[];
 }
 
 const pick = <T extends string>(value: unknown, allowed: readonly { id: T }[], fallback: T): T =>
@@ -168,6 +178,8 @@ export function normalizePrefs(raw: unknown, known?: Partial<KnownIds>): Reading
     arabicSize: sizeStep(o.arabicSize),
     translationSize: sizeStep(o.translationSize),
     theme: pick(o.theme, THEMES, "system"),
+    reciter: typeof o.reciter === "string" && (!known?.reciters || known.reciters.includes(o.reciter)) ? o.reciter : null,
+    listenRate: (LISTEN_RATES as readonly number[]).includes(o.listenRate as number) ? (o.listenRate as number) : 1,
     onboarded: o.onboarded === true,
   };
 }

@@ -80,6 +80,11 @@ export function chosenTranslations(prefs: ReadingPrefs, available: readonly stri
   return chosen.length ? chosen : available.slice(0, 1);
 }
 
+/** The reciter for Listen & Understand: the reader's choice, or the journey default (the first offered). */
+export function chosenReciter(prefs: ReadingPrefs, available: readonly string[]): string | null {
+  return prefs.reciter && available.includes(prefs.reciter) ? prefs.reciter : (available[0] ?? null);
+}
+
 /** The Arabic script to show: the reader's choice, or the journey default. */
 export function chosenScript(prefs: ReadingPrefs, available: readonly string[]): string {
   return prefs.script && available.includes(prefs.script) ? prefs.script : (available[0] ?? "");

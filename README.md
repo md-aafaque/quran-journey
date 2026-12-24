@@ -12,6 +12,8 @@ and each connects to the Part before and after. Rules for AI agents working in t
 
 **Reading your way** ([`docs/personalisation.md`](docs/personalisation.md)): a depth switch on every page (**Read · Understand · Study**), a section rail you can reorder, a first-visit setup at `/welcome`, `/settings`, and light/dark mode. Readers choose the Arabic script (Uthmani or Simple) and one or more translations (Saheeh International, Rowwad, Junagarhi Urdu, al-Omari Hindi). All of it is stored on the device only.
 
+**Listen & Understand:** every Part plays as a guided audio lesson at the reader's depth. The Qur'an is recited by a human reciter (Maher al-Muaiqly by default; six to choose from); the translation is read aloud by the reader's own device; the Part's explanations are read by a recorded AI voice, word for word as on screen, with each kind of statement announced ("Scholarly explanation", "Our summary") so listeners can tell them apart.
+
 **On phones:** the site installs like an app (home-screen icon, full-screen), and every Part a reader has opened stays readable offline. Settings → *On your phone* saves all Parts at once.
 
 ## Run it
@@ -24,9 +26,10 @@ pnpm dev            # http://localhost:3000
 | Command | What it does |
 |---|---|
 | `pnpm schema:validate` | Raw-layer integrity, schema and cross-file rules for all content |
-| `pnpm test` | 53 tests, including negative tests that prove each content rule actually fires |
+| `pnpm test` | Unit tests, including negative tests that prove each content rule actually fires |
 | `pnpm build` | Production build (shows only reviewed Parts by default, see below) |
 | `pnpm raw:fetch` | Re-download Qur'an text / translation verbatim and re-pin their hashes |
+| `pnpm narration:generate` | Record the Listen & Understand narration for new or edited text (see below) |
 | `pnpm content:status <part> <STATUS> --by "Name"` | Record a review step (human-only, interactive terminal) |
 
 ## How content is organised
@@ -81,11 +84,11 @@ Any Node host works too (`pnpm build && pnpm start`); without Supabase, reports 
 - **Tafsir:**
   - Ibn Kathir, al-Tabari and al-Qurtubi (Arabic originals) are public domain; short Arabic excerpts are quoted for verification.
   - Al-Sa'di (d. 1956), Tafheem-ul-Qur'an and Ma'arif al-Qur'an are treated as copyrighted: cited and summarized only. **Get written permission for Tafheem and Ma'arif before a public launch.**
-- **Recitation audio:** not included. Set `NEXT_PUBLIC_RECITATION_URL_TEMPLATE` only to a reciter source you are licensed to use. Qur'an audio is never synthesized.
+- **Recitation audio:** streamed verse by verse from [AlQuran Cloud](https://alquran.cloud) (Islamic Network), whose [terms](https://alquran.cloud/terms-and-conditions) allow streaming and embedding for personal and educational use; recitations remain their reciters', who may ask a commercial product to remove them. The reciters offered are listed in `content/journey.json`. Qur'an audio is never synthesized.
+- **Narration voice:** [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), an open-source speech model (Apache 2.0), run locally by `pnpm narration:generate` (in `tools/narration`, outside the workspace, so the app and Vercel never install it). It reads only the Parts' own text; after editing a Part, run it and commit the new clips in `apps/web/public/narration/` (named by a hash of their words, so only changed text is recorded again; `--prune` removes clips nothing uses). Translations are not recorded: they are read aloud by the reader's device, so no audio rendering of a publisher's translation is redistributed.
 
 ## Not built yet
 
 - `pnpm pipeline:generate`: the LLM drafting script.
 - Accounts and cross-device sync.
-- Narration audio.
-- Recitation audio.
+- Offline listening (Listen & Understand needs a connection for the recitation; offline it reads along).

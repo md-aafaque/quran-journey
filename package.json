@@ -13,7 +13,8 @@
     "schema:validate": "tsx apps/pipeline/src/validate.ts",
     "content:status": "tsx apps/pipeline/src/status.ts",
     "test": "vitest run",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "narration:generate": "npm --prefix tools/narration install --no-audit --no-fund --loglevel=error && tsx tools/narration/generate.ts"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",

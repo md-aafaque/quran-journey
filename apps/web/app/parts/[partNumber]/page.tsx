@@ -31,7 +31,7 @@ import { ScholarList } from "@/components/scholars";
 import { PartSection } from "@/components/section";
 import { StoryMode } from "@/components/story-mode";
 import { VerseList } from "@/components/verses";
-import { DEFAULT_SECTION_ORDER, getPartView, partSections, visibleParts, worksUsed } from "@/lib/content";
+import { DEFAULT_SECTION_ORDER, getPartView, partSections, visibleParts, worksUsed, getContent } from "@/lib/content";
 import { surahName, verseRange } from "@/lib/format";
 import { DEPTHS, inDepth, sectionInfo, type DepthId, type SectionId } from "@/lib/reading-prefs";
 import { buildStory } from "@/lib/story";
@@ -67,7 +67,7 @@ export default async function PartPage({ params }: Props) {
   const range = verseRange(part.surah, part.startAyah, part.endAyah);
   const used = worksUsed(part, works);
   const story = buildStory(part, verses);
-  const audioTemplate = process.env.NEXT_PUBLIC_RECITATION_URL_TEMPLATE || null;
+  const reciters = (getContent().journey.recitation?.reciters ?? []).map(({ id, name, bitrate }) => ({ id, name, bitrate }));
   const present = partSections(part);
   const scholarNames = Object.fromEntries([...works.values()].map((w) => [w.id, w.shortTitle ?? w.title]));
 
@@ -306,9 +306,9 @@ export default async function PartPage({ params }: Props) {
               </ul>
             </div>
             <StoryMode
-              segments={story}
+              story={story}
               title={`Part ${part.partNumber}: ${part.title}`}
-              audioTemplate={audioTemplate}
+              reciters={reciters}
               scripts={scripts.map((s) => s.id)}
               translations={translations.map((t) => ({ id: t.id, language: t.language, dir: t.dir }))}
             />

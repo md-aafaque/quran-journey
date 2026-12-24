@@ -1,10 +1,11 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Catalog } from "@/lib/content";
 import { splitFootnoteMarkers } from "@/lib/format";
-import { DEFAULT_DEPTH, THEMES, type DepthId, type Theme } from "@/lib/reading-prefs";
-import { CheckIcon, MonitorIcon, MoonIcon, SunIcon } from "./icons";
+import { recitationUrl } from "@/lib/listen";
+import { DEFAULT_DEPTH, LISTEN_RATES, THEMES, type DepthId, type Theme } from "@/lib/reading-prefs";
+import { CheckIcon, MonitorIcon, MoonIcon, PauseIcon, PlayIcon, SunIcon } from "./icons";
 
 /** One option card. Single choices are radios, multiple choices are checkboxes (numbered when order matters). */
 export function ChoiceCard({
@@ -203,6 +204,55 @@ export function ThemePicker({ value, onChange }: { value: Theme | null; onChange
             <span />
           </span>
         </ChoiceCard>
+      ))}
+    </div>
+  );
+}
+
+/** Reciters for Listen & Understand, each with a short sample (Al-Fatihah 1:2) to hear before choosing. */
+export function ReciterPicker({ reciters, value, onChange }: { reciters: Catalog["reciters"]; value: string | null; onChange: (id: string) => void }) {
+  const [sampling, setSampling] = useState<string | null>(null);
+  const audio = useRef<HTMLAudioElement | null>(null);
+  useEffect(() => () => audio.current?.pause(), []);
+  const sample = (r: Catalog["reciters"][number]) => {
+    const el = (audio.current ??= new Audio());
+    if (sampling === r.id) {
+      el.pause();
+      setSampling(null);
+      return;
+    }
+    el.src = recitationUrl(r, 2);
+    el.onended = () => setSampling(null);
+    el.onerror = () => setSampling(null);
+    setSampling(r.id);
+    el.play().catch(() => setSampling(null));
+  };
+  return (
+    <div role="radiogroup" aria-label="Reciter" className="choice-list">
+      {reciters.map((r) => (
+        <div key={r.id} className="flex items-center gap-2">
+          <ChoiceCard selected={value === r.id} onSelect={() => onChange(r.id)} title={r.name} description={r.description} />
+          <button
+            type="button"
+            onClick={() => sample(r)}
+            className="icon-btn h-11 w-11 shrink-0 rounded-full border border-line"
+            aria-label={sampling === r.id ? "Stop the sample" : `Hear ${r.name} recite Al-Fatihah 1:2`}
+            aria-pressed={sampling === r.id}
+          >
+            {sampling === r.id ? <PauseIcon className="h-4 w-4" /> : <PlayIcon className="h-4 w-4" />}
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Narration speed in Listen & Understand (the recitation keeps the reciter's own pace). */
+export function RatePicker({ value, onChange }: { value: number; onChange: (rate: number) => void }) {
+  return (
+    <div role="radiogroup" aria-label="Narration speed" className="choice-list choice-list-rates">
+      {LISTEN_RATES.map((r) => (
+        <ChoiceCard key={r} selected={value === r} onSelect={() => onChange(r)} title={`${r}×`} />
       ))}
     </div>
   );

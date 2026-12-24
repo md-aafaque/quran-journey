@@ -45,6 +45,7 @@ What each choice means:
 - **Translations:** one or more, shown in the order chosen; the first is used in Listen & Understand. Offered: Saheeh International (default), Rowwad Translation Center (English), Muhammad Junagarhi (Urdu) and Azizul Haq al-Omari (Hindi), all verbatim from QuranEnc. The list of choices lives in `content/journey.json`.
 - **Scholars first:** Parts synthesise several tafsirs, so this choice decides whose explanations lead in "What the scholars explain". The rest are one click away under "More from other scholars".
 - **Appearance:** light, dark, or match the device. The header button switches between light and dark.
+- **Listening** (Settings only): the reciter for Listen & Understand, each with a short sample (Al-Fatihah 1:2), and the narration speed (0.75× to 1.5×; the recitation always keeps the reciter's own pace).
 
 ## Implementation
 
@@ -55,7 +56,7 @@ What each choice means:
   - After hydration React re-orders the DOM, so keyboard and screen-reader order match what is seen.
   - A unit test checks that the boot script and React produce the same order at every depth.
 - **Server rendering:** every script and translation on offer is rendered on the server and shown or hidden by CSS. If many more translations are added, the ones a reader hasn't chosen should be loaded on demand.
-- **Story Mode** plays only the reader's depth, in their script and first translation.
+- **Listen & Understand** plays only the reader's depth, in their script, first translation and chosen reciter, announcing each kind of statement when it changes (`apps/web/lib/listen.ts`).
 
 ## Roadmap
 
