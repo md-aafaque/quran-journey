@@ -1,5 +1,6 @@
 /**
- * Raw-layer ingestion: `pnpm raw:fetch [--suras=1,2] [--force]`
+ * Raw-layer ingestion: `pnpm raw:fetch [--suras=1,2] [--force]`, or `pnpm raw:fetch --tafsir` for the
+ * tafsir texts the drafting pipeline reads (234 MB, needed once on each machine that drafts)
  *
  * Downloads source files VERBATIM (byte-for-byte, license notices intact) and records provenance,
  * license and sha256 in content/raw/manifest.json. It never edits text. The editorial pipeline never
@@ -13,11 +14,13 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { RawManifest, type RawDataset, type RawFile } from "@quran-journey/schema";
 import { contentDir, parseTanzilMetadataXml, parseTanzilQuranXml, sha256 } from "@quran-journey/content";
+import { TAFSIR_DATASET, pipelineDir } from "./tafsir";
 
 const { values } = parseArgs({
   options: {
     suras: { type: "string", default: "1,2" },
     force: { type: "boolean", default: false },
+    tafsir: { type: "boolean", default: false },
   },
 });
 const suras = (values.suras ?? "1,2").split(",").map((s) => Number(s.trim())).filter((n) => n >= 1 && n <= 114);
@@ -49,8 +52,11 @@ const TRANSLATIONS = [
 const QURANENC_LICENSE =
   "QuranEnc.com republishing terms: no modification, addition or deletion; clearly credit the publisher and the source (QuranEnc.com) and mention the version number; keep the translation updated to the latest version; notify QuranEnc of any notes on the translation; no inappropriate advertisements alongside it. Commercial use is not addressed by these terms.";
 
-async function download(url: string): Promise<Buffer> {
-  const res = await fetch(url, { headers: { "User-Agent": "quran-journey-raw-fetch/0.1" } });
+/** One fixed revision of the dataset, so every machine gets the same bytes. */
+const TAFSIR_URL = "https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data/resolve/dbbfa77518a724a10e72d8d7fd48d2d36a50fa9e/quran.db";
+
+async function download(url: string, headers: Record<string, string> = { "User-Agent": "quran-journey-raw-fetch/0.1" }): Promise<Buffer> {
+  const res = await fetch(url, { headers });
   if (!res.ok) throw new Error(`GET ${url} -> HTTP ${res.status}`);
   return Buffer.from(await res.arrayBuffer());
 }
@@ -89,6 +95,43 @@ function mergeFiles(datasetId: string, fresh: RawFile[]): RawFile[] {
   return [...byPath.values()].sort((a, b) => a.path.localeCompare(b.path));
 }
 
+function saveManifest() {
+  fs.writeFileSync(manifestPath, `${JSON.stringify(RawManifest.parse(manifest), null, 2)}\n`);
+  console.log(`Done. Manifest: ${path.relative(process.cwd(), manifestPath)}`);
+}
+
+/** The tafsir texts go to .pipeline/sources, outside git. The manifest pins them like any other raw file. */
+async function fetchTafsir() {
+  const relPath = "tafsir-center/quran.db";
+  const abs = pipelineDir("sources", relPath);
+  const pinned = manifest.datasets.find((d) => d.id === TAFSIR_DATASET)?.files.find((f) => f.sourceUrl === TAFSIR_URL);
+  if (pinned && fs.existsSync(abs) && sha256(fs.readFileSync(abs)) === pinned.sha256) return console.log(`  keep  ${abs}`);
+
+  console.log("  downloading 234 MB…");
+  const body = await download(TAFSIR_URL, {});
+  if (pinned && sha256(body) !== pinned.sha256) throw new Error("The download is not the file pinned in content/raw/manifest.json, so it was not saved.");
+  fs.mkdirSync(path.dirname(abs), { recursive: true });
+  fs.writeFileSync(abs, body);
+  console.log(`  fetch ${abs}`);
+  if (pinned) return;
+
+  upsert({
+    id: TAFSIR_DATASET,
+    kind: "tafsir",
+    name: "Arabic tafsir texts (Ibn Kathir and al-Tabari)",
+    publisher: "Tafsir Center for Quranic Studies",
+    language: "ar",
+    direction: "rtl",
+    license:
+      "Creative Commons Attribution 4.0 (CC BY 4.0). Credit the Tafsir Center for Quranic Studies, with a link to tafsir.net. We read and quote only Ibn Kathir's and al-Tabari's own words from it, without the modern editors' notes.",
+    attribution: "Arabic tafsir texts: Tafsir Center for Quranic Studies",
+    attributionUrl: "https://tafsir.net",
+    storage: "local",
+    files: [{ path: relPath, sha256: sha256(body), bytes: body.length, sourceUrl: TAFSIR_URL, retrievedAt: new Date().toISOString() }],
+  });
+  saveManifest();
+}
+
 interface QuranEncListing {
   key: string;
   version: string;
@@ -99,6 +142,7 @@ interface QuranEncListing {
 }
 
 async function main() {
+  if (values.tafsir) return fetchTafsir();
   console.log(`Raw layer → ${rawDir}${force ? " (forced re-download)" : ""}`);
 
   // 1. Qur'an text: Tanzil (with pause marks and sajdah signs). The XML keeps the basmala separate from each surah's first verse.
@@ -194,8 +238,7 @@ async function main() {
     });
   }
 
-  fs.writeFileSync(manifestPath, `${JSON.stringify(RawManifest.parse(manifest), null, 2)}\n`);
-  console.log(`Done. Manifest: ${path.relative(process.cwd(), manifestPath)}`);
+  saveManifest();
 }
 
 main().catch((e: unknown) => {

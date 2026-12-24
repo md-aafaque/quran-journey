@@ -34,7 +34,7 @@
       "language": "ar",
       "rights": "public_domain",
       "rightsNote": "Fourteenth-century Arabic text, in the public domain. Excerpts are quoted from the Arabic original, never from a modern (copyrighted) translation.",
-      "accessedVia": "quran.com API v4, resource 14 (Arabic)",
+      "accessedVia": "quran.com API v4, resource 14 (Arabic); the drafting pipeline reads the Tafsir Center's text (tafsir-center in content/raw/manifest.json)",
       "url": "https://quran.com"
     },
     {
@@ -49,7 +49,7 @@
       "language": "ar",
       "rights": "public_domain",
       "rightsNote": "Tenth-century Arabic text, in the public domain. Excerpts are quoted from the Arabic original.",
-      "accessedVia": "quran.com API v4, resource 15 (Arabic)",
+      "accessedVia": "quran.com API v4, resource 15 (Arabic); the drafting pipeline reads the Tafsir Center's text (tafsir-center in content/raw/manifest.json)",
       "url": "https://quran.com"
     },
     {

@@ -10,6 +10,7 @@
     "build": "pnpm --filter @quran-journey/web build",
     "start": "pnpm --filter @quran-journey/web start",
     "raw:fetch": "tsx apps/pipeline/src/fetch-raw.ts",
+    "pipeline:generate": "tsx --disable-warning=ExperimentalWarning apps/pipeline/src/generate.ts",
     "schema:validate": "tsx apps/pipeline/src/validate.ts",
     "content:status": "tsx apps/pipeline/src/status.ts",
     "test": "vitest run",

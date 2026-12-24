@@ -28,6 +28,7 @@ pnpm dev            # http://localhost:3000
 | `pnpm schema:validate` | Raw-layer integrity, schema and cross-file rules for all content |
 | `pnpm test` | Unit tests, including negative tests that prove each content rule actually fires |
 | `pnpm build` | Production build (shows only reviewed Parts by default, see below) |
+| `pnpm pipeline:generate <range>` | Draft the next Part with Claude, always as `AI_GENERATED` (paid API, see below) |
 | `pnpm raw:fetch` | Re-download Qur'an text / translation verbatim and re-pin their hashes |
 | `pnpm narration:generate` | Record the Listen & Understand narration for new or edited text (see below) |
 | `pnpm content:status <part> <STATUS> --by "Name"` | Record a review step (human-only, interactive terminal) |
@@ -50,6 +51,17 @@ Every claim in a Part is tagged with one of five types: `established`, `scholarl
 - gaps or overlaps between Parts;
 - an AI actor moving a Part past `AI_GENERATED`;
 - approval of sensitive Parts (belief, law, hadith, history, other faiths) without a scholar's sign-off.
+
+## Drafting a Part
+
+```bash
+pnpm raw:fetch --tafsir                   # once per machine: the Arabic tafsir texts (234 MB, kept outside git)
+ant auth login                            # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+pnpm pipeline:generate 2:67-73 --dry-run  # what would be sent, and an estimate of the cost
+pnpm pipeline:generate 2:67-73
+```
+
+You choose the verses. Claude fills in the Part's own schema from two public-domain tafsirs, Ibn Kathir and al-Tabari, and a program checks the result: every rule above, and that every tafsir quote really is in the source. Problems go back to Claude, up to three attempts. A draft that passes is added as `AI_GENERATED`; if none does, `content/` stays as it was. Nothing in the pipeline can move a Part further. How it works, what it costs and what it can't check: [`docs/drafting-pipeline.md`](docs/drafting-pipeline.md).
 
 ## Reviewing a Part
 
@@ -83,12 +95,12 @@ Any Node host works too (`pnpm build && pnpm start`); without Supabase, reports 
 - **Translations:** Saheeh International (default), Rowwad Translation Center, Muhammad Junagarhi (Urdu) and Azizul Haq al-Omari (Hindi), all via QuranEnc.com. Republish only unmodified, credit the publisher + QuranEnc + version, and **keep them updated** (`pnpm raw:fetch --force` when QuranEnc publishes a new version). Commercial use isn't addressed by their terms; ask them before monetising. Which translations and scripts are offered is set in `content/journey.json`.
 - **Tafsir:**
   - Ibn Kathir, al-Tabari and al-Qurtubi (Arabic originals) are public domain; short Arabic excerpts are quoted for verification.
+  - The drafting pipeline reads Ibn Kathir and al-Tabari from a dataset by the [Tafsir Center for Quranic Studies](https://tafsir.net) (CC BY 4.0), pinned in `content/raw/manifest.json` and credited on the About page.
   - Al-Sa'di (d. 1956), Tafheem-ul-Qur'an and Ma'arif al-Qur'an are treated as copyrighted: cited and summarized only. **Get written permission for Tafheem and Ma'arif before a public launch.**
 - **Recitation audio:** streamed verse by verse from [AlQuran Cloud](https://alquran.cloud) (Islamic Network), whose [terms](https://alquran.cloud/terms-and-conditions) allow streaming and embedding for personal and educational use; recitations remain their reciters', who may ask a commercial product to remove them. The reciters offered are listed in `content/journey.json`. Qur'an audio is never synthesized.
 - **Narration voice:** [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), an open-source speech model (Apache 2.0), run locally by `pnpm narration:generate` (in `tools/narration`, outside the workspace, so the app and Vercel never install it). It reads only the Parts' own text; after editing a Part, run it and commit the new clips in `apps/web/public/narration/` (named by a hash of their words, so only changed text is recorded again; `--prune` removes clips nothing uses). Translations are not recorded: they are read aloud by the reader's device, so no audio rendering of a publisher's translation is redistributed.
 
 ## Not built yet
 
-- `pnpm pipeline:generate`: the LLM drafting script.
 - Accounts and cross-device sync.
 - Offline listening (Listen & Understand needs a connection for the recitation; offline it reads along).

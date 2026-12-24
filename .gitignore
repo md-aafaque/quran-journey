@@ -20,6 +20,9 @@ tools/narration/.cache/
 
 *.log
 
+# Drafting pipeline: the downloaded tafsir texts, and a record of each run
+.pipeline/
+
 # Private planning documents: kept on this machine, never committed
 docs/product-spec.md
 docs/implementation-guide.md
